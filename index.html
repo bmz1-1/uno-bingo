@@ -1,23 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101820"><title>GRAND — UNO Bingo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>GRAND — The Colour Clash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand">GRAND<span> UNO BINGO</span></div><div class="top-actions"><span id="roundLabel">ROUND 1</span><button id="newGameBtn" class="small-btn">New game ↻</button></div></header>
+<header class="topbar">
+ <div class="brand-lockup"><div class="brand-mark">G</div><div class="brand">GRAND<span>THE COLOUR CLASH</span></div></div>
+ <div class="top-actions"><span class="round-pill" id="roundLabel">ROUND 1</span><button id="newGameBtn" class="small-btn">↻ <span>New game</span></button></div>
+</header>
 <main>
-<section class="players" id="players"></section>
-<section class="game-layout">
-<aside class="side-panel"><div class="eyebrow">HOW TO WIN</div><h2>Own the board.</h2><p>One shared 5 × 5 grid. Complete your colour across numbers 1–9. Wrong-colour and duplicate number cards are placed face down and cost a turn.</p><div class="legend"><span>🚫 Swap player colours</span><span>🔀 Recolour every placed card</span><span>⏭ Skip the next player</span><span>↩ Reverse turn order</span><span>+2 Draw two cards</span><span>🎯 Nominate the next player</span><span>♻ Reset a colour; pass those cards on</span></div><div class="turn-box"><small>PLAYING NOW</small><strong id="turnName">Blue</strong><span id="turnHint">Choose a card from your hand</span></div></aside>
-<section class="board-wrap"><div class="board-head"><span>THE ARENA</span><span id="boardCount">0 CARDS PLAYED</span></div><div id="board" class="board" aria-label="Game board"></div><div class="board-foot"><span>One shared grid · numbers 1–9 are fixed in an X pattern.</span><button id="passBtn" class="text-btn">Draw card</button></div></section>
-</section>
-<section class="hand-panel"><div class="hand-heading"><div><small id="handOwner">BLUE PLAYER</small><h2>Your hand</h2></div><span id="handCount">7 CARDS</span></div><div id="hand" class="hand"></div><div class="status" id="status" role="status">Player 1 starts. Match numbers to play cards.</div></section>
+ <section class="players-section"><div class="section-kicker">THE PLAYERS <span>· 2–4 COMPETITORS</span></div><section class="players" id="players"></section></section>
+ <section class="game-layout">
+  <aside class="side-panel">
+   <div class="panel-topline"><span class="live-dot"></span> GAME GUIDE</div>
+   <div class="guide-title">Build your<br><em>colour X.</em></div>
+   <p class="guide-copy">Be the first to reveal your colour on every number from 1 to 9.</p>
+   <div class="guide-divider"></div>
+   <div class="rule-row"><span class="rule-icon">①</span><span>Match the number to its space.</span></div>
+   <div class="rule-row"><span class="rule-icon">◈</span><span>Wrong colour or duplicate? Face down. Lose your turn.</span></div>
+   <div class="guide-divider"></div>
+   <div class="wild-title">WILDCARDS</div>
+   <div class="legend"><span><b>🚫</b> Swap colours</span><span><b>🔃</b> Flip a card back to your colour</span><span><b>🔄</b> Change a whole colour</span><span><b>+2</b> Play two cards</span></div>
+   <div class="turn-box"><small>NOW PLAYING</small><strong id="turnName">Blue</strong><span id="turnHint">Choose a card from your hand</span></div>
+  </aside>
+  <section class="board-column">
+   <div class="board-heading"><div><div class="section-kicker">THE BATTLEFIELD</div><h1>Shared board<span>.</span></h1></div><div class="played-counter"><strong id="boardCount">0</strong><span>CARDS<br>PLAYED</span></div></div>
+   <section class="board-wrap"><div class="board-frame"><div id="board" class="board" aria-label="Shared 5 by 5 X game board"></div></div><div class="board-caption"><span class="wood-dot"></span> ONE GRID · NINE NUMBERS · ONE WINNER <button id="passBtn" class="draw-btn">Draw card <span>↗</span></button></div></section>
+  </section>
+ </section>
+ <section class="hand-panel"><div class="hand-heading"><div><div class="section-kicker">YOUR CARDS</div><h2 id="handOwner">BLUE PLAYER</h2></div><span class="hand-count" id="handCount">7 CARDS</span></div><div id="hand" class="hand"></div><div class="status-line"><span class="status-light"></span><div class="status" id="status" role="status">Player 1 starts. Match numbers to play cards.</div></div></section>
 </main>
-<footer>GRAND • 4-PLAYER LOCAL GAME <span>Pass the device after each turn</span></footer>
+<footer><span>GRAND <i>•</i> LOCAL MULTIPLAYER</span><span>PASS THE DEVICE AFTER EACH TURN</span></footer>
 </div>
-<div id="modal" class="modal hidden"><div class="modal-card"><h2 id="modalTitle">Choose a colour</h2><p id="modalText">Select the colour for this move.</p><div id="colourChoices" class="colour-choices"></div><button id="closeModal" class="small-btn">Cancel</button></div></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-kicker">YOUR MOVE</div><h2 id="modalTitle">Choose a colour</h2><p id="modalText">Select the colour for this move.</p><div id="colourChoices" class="colour-choices"></div><button id="closeModal" class="small-btn">Cancel</button></div></div>
 <script src="game.js"></script>
-</body></html>
+</body>
+</html>
