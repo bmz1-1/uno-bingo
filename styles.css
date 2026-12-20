@@ -45,3 +45,8 @@ body{background:radial-gradient(ellipse at 50% 38%,#31424a 0,#17232a 58%,#0c1318
 .tile.yellow{background:linear-gradient(145deg,#ffe58b,#e0b849 48%,#a8761e)}
 @media(max-width:760px){.board{gap:7px;padding:10px;border-width:6px}.cell{aspect-ratio:1.22}.cell .tile{width:75%;height:68%}}
 @media(orientation:portrait) and (max-width:760px){.board{gap:6px;padding:8px}.cell{aspect-ratio:1.22}}
+
+/* Physical card-flight animation */
+.flying-card{position:fixed;z-index:20;pointer-events:none;margin:0;transition:transform .48s cubic-bezier(.18,.78,.25,1),opacity .48s ease;box-shadow:0 18px 28px #0009}
+.nominee-choice{display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin:7px 0;border:1px solid #53636c;border-radius:9px;background:#263944;color:#f2eee5;font-weight:800;text-align:left}
+.nominee-choice .dot{width:13px;height:13px;border-radius:50%}
