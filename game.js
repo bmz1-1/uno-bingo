@@ -10,7 +10,7 @@ function makeDeck(){
   for(const t of ["skip","reverse","draw2","swap","recolor"]){d.push({color:c,type:t},{color:c,type:t})}
   d.push({color:c,type:"swap"},{color:c,type:"recolor"});
  }
- for(let i=0;i<4;i++){d.push({color:"wild",type:"wild"},{color:"wild",type:"wild4"})}
+ for(let i=0;i<8;i++)d.push({color:"wild",type:"wild"})
  return shuffle(d);
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
