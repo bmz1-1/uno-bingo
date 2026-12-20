@@ -53,3 +53,11 @@ body{background:radial-gradient(ellipse at 50% 38%,#31424a 0,#17232a 58%,#0c1318
 
 .colour-choices.nominee-list{display:grid;grid-template-columns:1fr;gap:7px}
 .colour-choices.nominee-list .nominee-choice{margin:0}
+
+/* Fixed 5 by 5 X grid */
+.board{grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;gap:9px;padding:14px}
+.cell{aspect-ratio:1/1;min-width:0}
+.cell.pattern-cell{background:linear-gradient(145deg,#c9b28c,#8c7658)}
+.cell.pattern-cell .empty-mark{border-color:#59452d40;color:#59452d45}
+.face-down-card{width:72%;height:72%;display:grid;place-items:center;border-radius:7px;background:repeating-linear-gradient(45deg,#34434b 0 5px,#1b2930 5px 10px);border:2px solid #c8b18c;color:#e6d7bc;font-size:25px;box-shadow:0 4px 8px #0008}
+@media(max-width:760px){.board{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px}.cell{aspect-ratio:1/1}.cell .square-number{top:2px;left:3px;font-size:9px;padding:2px 4px}.cell .tile{width:75%;height:64%;margin-top:7px}}
