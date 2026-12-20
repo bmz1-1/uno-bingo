@@ -80,6 +80,7 @@ function place(index){
  if(!numberCard&&square.stack.length){$("status").textContent="That pattern space is occupied.";return}
  const handCard=$("hand").querySelector('[data-card="'+selected+'"]'),cell=$("board").querySelector('[data-cell="'+index+'"]');
  const finish=()=>{
+  const playedColor=card.color;
   p.hand.splice(selected,1);selected=null;
   const owner=current,ownColour=card.color===p.color,duplicate=numberCard&&square.stack.length>0,faceDown=numberCard&&(!ownColour||duplicate);
   square.stack.push({owner,ownerName:p.name,cardColor:card.color,face:cardFace(card),special:!numberCard,value:card.value,type:card.type,faceDown});
@@ -97,7 +98,15 @@ function place(index){
   const winner=players.find(q=>Array.from({length:9},(_,n)=>board.some(s=>s.number===n+1&&s.stack.some(x=>!x.faceDown&&x.cardColor===q.color))).every(Boolean));
   if(winner){gameOver=true;$("status").textContent="🏆 "+winner.name+" completed 1–9 and wins!";render();return}
   if(nominated){showNominateChoice();return}
-  if(faceDown)advance(1);else if(card.type==="skip")advance(2);else advance(1);
+  // The colour on the card decides who takes the next turn.
+  const colourOwner=players.findIndex(q=>q.color===playedColor);
+  if(colourOwner>=0)current=colourOwner;
+  else current=(current+direction+players.length)%players.length;
+  // Skip advances past the player whose colour matched the card.
+  if(card.type==="skip")current=(current+direction+players.length)%players.length;
+  selected=null;
+  render();
+  $("status").textContent=players[current].name+"'s turn — "+label(players[current].color)+" card played.";
  };
  animateCardToSquare(handCard,cell,finish);
 }
