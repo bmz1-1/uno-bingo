@@ -58,7 +58,7 @@ function place(index){
  if(card.type==="number"&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose a square numbered "+card.value+".";return}
  p.hand.splice(selected,1);selected=null;
  const owner=current;
- const tile={owner,ownerName:p.name,cardColor:card.color==="wild"?p.color:p.color,face:cardFace(card),special:card.type!=="number",value:card.value,type:card.type};
+ const tile={owner,ownerName:p.name,cardColor:card.color==="wild"?p.color:card.color,face:cardFace(card),special:card.type!=="number",value:card.value,type:card.type};
  square.stack.push(tile);
  if(card.type==="swap"){
   const target=players.findIndex((q,i)=>i!==owner&&q.color===card.color);
