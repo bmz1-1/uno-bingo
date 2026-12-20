@@ -17,11 +17,11 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function draw(p,n=1){for(let i=0;i<n;i++)if(deck.length)p.hand.push(deck.pop())}
 function newGame(){
  players=[{name:"Player 1",color:"red",hand:[],score:0},{name:"Player 2",color:"blue",hand:[],score:0},{name:"Player 3",color:"green",hand:[],score:0},{name:"Player 4",color:"yellow",hand:[],score:0}];
- board=Array.from({length:14},()=>({number:Math.floor(Math.random()*10),stack:[],special:false}));board.push({number:null,stack:[],special:true});
+ const layout=[[1,null,null,null,2],[null,3,null,4,null],[null,null,5,null,null],[null,6,null,7,null],[8,null,null,null,9]];board=layout.flat().map((number,i)=>({number,stack:[],special:false,pattern:number===null,row:Math.floor(i/5),col:i%5}));
  deck=makeDeck();current=0;direction=1;gameOver=false;selected=null;modalAction=null;
  players.forEach(p=>draw(p,42));
  $("roundLabel").textContent="ROUND 1";
- $("status").textContent="Player 1 starts. Match the card number to a square number. All special cards go on the SPECIAL square.";
+ $("status").textContent="Player 1 starts. Complete your colour from 1 to 9. Wrong-colour and duplicate cards go face down.";
  render();
 }
 function label(c){return COLOR_NAMES[c]||c}
@@ -31,7 +31,7 @@ function render(){
  renderPlayers();renderBoard();renderHand();
  $("turnName").textContent=players[current].name+" · "+label(players[current].color);
  $("turnName").style.color="var(--"+players[current].color+")";
- $("turnHint").textContent="Numbers match numbers · specials go to SPECIAL";
+ $("turnHint").textContent="Complete 1–9 in your colour · wrong cards go face down";
  $("boardCount").textContent=board.reduce((n,s)=>n+s.stack.length,0)+" CARDS PLAYED";
  $("handOwner").textContent=players[current].name.toUpperCase()+" · "+label(players[current].color).toUpperCase();
  $("handCount").textContent=players[current].hand.length+" CARDS";
@@ -43,7 +43,7 @@ function renderBoard(){
  $("board").innerHTML=board.map((square,i)=>{
   const top=square.stack[square.stack.length-1];
   const pile=square.stack.length;
-  return '<button class="cell '+(pile?'filled':'empty')+(square.special?' special-cell':'')+'" data-cell="'+i+'" aria-label="'+(square.special?'Special cards':'Square number '+square.number)+', '+pile+' cards"><span class="square-number">'+(square.special?'SPECIAL':square.number)+'</span>'+(top?'<span class="tile '+top.cardColor+(top.special?' special':'')+'">'+top.face+'</span><span class="stack-count">×'+pile+'</span>':'<span class="empty-mark">+</span>')+'</button>';
+  const content=top?(top.faceDown?'<span class="face-down-card">▧</span>':'<span class="tile '+top.cardColor+(top.special?' special':'')+'">'+top.face+'</span>'):'<span class="empty-mark">'+(square.number===null?'':'＋')+'</span>';return '<button class="cell '+(pile?'filled':'empty')+(square.pattern?' pattern-cell':'')+'" data-cell="'+i+'" aria-label="'+(square.number===null?'Pattern space':'Square number '+square.number)+', '+pile+' cards">'+(square.number!==null?'<span class="square-number">'+square.number+'</span>':'')+content+(pile>1?'<span class="stack-count">×'+pile+'</span>':'')+'</button>';
  }).join("");
  $("board").querySelectorAll("[data-cell]").forEach(el=>el.addEventListener("click",()=>place(Number(el.dataset.cell))));
 }
@@ -73,48 +73,31 @@ function showNominateChoice(){
 function place(index){
  if(gameOver)return;
  if(selected===null){$("status").textContent="Choose a card first.";return}
- const p=players[current],card=p.hand[selected],square=board[index];
- if(card.type==="number"&&square.special){$("status").textContent="Number cards must go on a matching numbered square.";return}
- if(card.type!=="number"&&!square.special){$("status").textContent="Special cards must go on the SPECIAL square.";return}
- if(card.type==="number"&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose a square numbered "+card.value+".";return}
- const handCard=$("hand").querySelector('[data-card="'+selected+'"]');
- const cell=$("board").querySelector('[data-cell="'+index+'"]');
+ const p=players[current],card=p.hand[selected],square=board[index],numberCard=card.type==="number";
+ if(numberCard&&square.number===null){$("status").textContent="Number cards must go on their matching numbered square.";return}
+ if(numberCard&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose square "+card.value+".";return}
+ if(!numberCard&&square.number!==null){$("status").textContent="Wildcard cards go on a blank pattern space.";return}
+ if(!numberCard&&square.stack.length){$("status").textContent="That pattern space is occupied.";return}
+ const handCard=$("hand").querySelector('[data-card="'+selected+'"]'),cell=$("board").querySelector('[data-cell="'+index+'"]');
  const finish=()=>{
   p.hand.splice(selected,1);selected=null;
-  const owner=current;
-  const tile={owner,ownerName:p.name,cardColor:card.color,face:cardFace(card),special:card.type!=="number",value:card.value,type:card.type};
-  square.stack.push(tile);
+  const owner=current,ownColour=card.color===p.color,duplicate=numberCard&&square.stack.length>0,faceDown=numberCard&&(!ownColour||duplicate);
+  square.stack.push({owner,ownerName:p.name,cardColor:card.color,face:cardFace(card),special:!numberCard,value:card.value,type:card.type,faceDown});
   let nominated=false;
-  if(card.type==="swap"){
-   const target=players.findIndex((q,i)=>i!==owner&&q.color===card.color);
-   if(target>=0){const old=p.color;p.color=players[target].color;players[target].color=old;$("status").textContent="🚫 "+p.name+" swapped colours with "+players[target].name+". Cards already on the board stay unchanged."}
-   else $("status").textContent="🚫 No other player currently has "+label(card.color)+".";
-  }else if(card.type==="recolor"){
-   board.forEach(s=>s.stack.forEach(x=>x.cardColor=card.color));
-   $("status").textContent="🔀 All cards in every stack are now "+label(card.color)+".";
-  }else if(card.type==="reset"){
-   const nextPlayer=(owner+direction+players.length)%players.length;
-   let returned=[];
-   board.forEach(s=>{
-    const keep=[];
-    s.stack.forEach(x=>{
-     if(x.cardColor===card.color){returned.push({color:x.cardColor,type:x.type,value:x.value});}
-     else keep.push(x);
-    });
-    s.stack=keep;
-   });
-   players[nextPlayer].hand.push(...returned);
-   $("status").textContent="♻ Reset removed "+returned.length+" "+label(card.color)+" cards from the table and gave them to "+players[nextPlayer].name+".";
-  }else if(card.type==="nominate"){
-   $("status").textContent="🎯 Choose who takes the next turn.";nominated=true;
-  }else if(card.type==="skip")$("status").textContent="⏭ The next player is skipped.";
+  if(faceDown)$("status").textContent=!ownColour?"Wrong colour: placed face down. Turn missed.":"Duplicate number: placed face down. Turn missed.";
+  else if(card.type==="swap"){const target=players.findIndex((q,i)=>i!==owner&&q.color===card.color);if(target>=0){const old=p.color;p.color=players[target].color;players[target].color=old;$("status").textContent="🚫 Colours swapped. Existing cards stay unchanged."}else $("status").textContent="🚫 No other player has that colour."}
+  else if(card.type==="recolor"){board.forEach(s=>s.stack.forEach(x=>{if(!x.faceDown&&x.cardColor===card.color)x.cardColor=p.color}));$("status").textContent="🔀 Matching face-up cards changed to "+label(p.color)+"."}
+  else if(card.type==="reset"){const next=(owner+direction+players.length)%players.length;let returned=[];board.forEach(s=>{const keep=[];s.stack.forEach(x=>{if(x.cardColor===card.color&&!x.faceDown)returned.push({color:x.cardColor,type:x.type,value:x.value});else keep.push(x)});s.stack=keep});players[next].hand.push(...returned);$("status").textContent="♻ Reset returned "+returned.length+" cards to "+players[next].name+"."}
+  else if(card.type==="nominate"){nominated=true;$("status").textContent="🎯 Choose who takes the next turn."}
+  else if(card.type==="draw2")$("status").textContent="+2 played.";
+  else if(card.type==="skip")$("status").textContent="⏭ The next player is skipped.";
   else if(card.type==="reverse"){direction*=-1;$("status").textContent="↩ Turn direction reversed."}
-  else if(card.type==="draw2")$("status").textContent="+2 played. The draw pile has "+deck.length+" cards remaining.";
   else $("status").textContent=p.name+" placed "+card.value+" on square "+square.number+".";
   render();
-  if(players.every(x=>x.hand.length===0)){endGame();return}
+  const winner=players.find(q=>Array.from({length:9},(_,n)=>board.some(s=>s.number===n+1&&s.stack.some(x=>!x.faceDown&&x.cardColor===q.color))).every(Boolean));
+  if(winner){gameOver=true;$("status").textContent="🏆 "+winner.name+" completed 1–9 and wins!";render();return}
   if(nominated){showNominateChoice();return}
-  if(card.type==="skip")advance(2);else advance(1);
+  if(faceDown)advance(1);else if(card.type==="skip")advance(2);else advance(1);
  };
  animateCardToSquare(handCard,cell,finish);
 }
