@@ -9,19 +9,19 @@ function makeDeck(){
   for(let n=0;n<=9;n++){const copies=n===0?1:3;for(let i=0;i<copies;i++)d.push({color:c,type:"number",value:n})}
   for(const t of ["skip","reverse","draw2","swap","recolor"]){d.push({color:c,type:t},{color:c,type:t})}
   d.push({color:c,type:"swap"},{color:c,type:"recolor"});
+  d.push({color:c,type:"number",value:1},{color:c,type:"number",value:2});
  }
- for(let i=0;i<8;i++)d.push({color:"wild",type:"wild"})
  return shuffle(d);
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(p,n=1){for(let i=0;i<n;i++)if(deck.length)p.hand.push(deck.pop())}
 function newGame(){
  players=[{name:"Player 1",color:"red",hand:[],score:0},{name:"Player 2",color:"blue",hand:[],score:0},{name:"Player 3",color:"green",hand:[],score:0},{name:"Player 4",color:"yellow",hand:[],score:0}];
- board=Array.from({length:36},()=>({number:Math.floor(Math.random()*10),stack:[]}));
+ board=Array.from({length:14},()=>({number:Math.floor(Math.random()*10),stack:[],special:false}));board.push({number:null,stack:[],special:true});
  deck=makeDeck();current=0;direction=1;gameOver=false;selected=null;modalAction=null;
  players.forEach(p=>draw(p,42));
  $("roundLabel").textContent="ROUND 1";
- $("status").textContent="Player 1 starts. Match the card number to a square number. Special cards can go on any square.";
+ $("status").textContent="Player 1 starts. Match the card number to a square number. All special cards go on the SPECIAL square.";
  render();
 }
 function label(c){return COLOR_NAMES[c]||c}
@@ -31,7 +31,7 @@ function render(){
  renderPlayers();renderBoard();renderHand();
  $("turnName").textContent=players[current].name+" · "+label(players[current].color);
  $("turnName").style.color="var(--"+players[current].color+")";
- $("turnHint").textContent="Match the card number to a square";
+ $("turnHint").textContent="Numbers match numbers · specials go to SPECIAL";
  $("boardCount").textContent=board.reduce((n,s)=>n+s.stack.length,0)+" CARDS PLAYED";
  $("handOwner").textContent=players[current].name.toUpperCase()+" · "+label(players[current].color).toUpperCase();
  $("handCount").textContent=players[current].hand.length+" CARDS";
@@ -43,7 +43,7 @@ function renderBoard(){
  $("board").innerHTML=board.map((square,i)=>{
   const top=square.stack[square.stack.length-1];
   const pile=square.stack.length;
-  return '<button class="cell '+(pile?'filled':'empty')+'" data-cell="'+i+'" aria-label="Square '+(i+1)+', number '+square.number+', '+pile+' cards"><span class="square-number">'+square.number+'</span>'+(top?'<span class="tile '+top.cardColor+(top.special?' special':'')+'">'+top.face+'</span><span class="stack-count">×'+pile+'</span>':'<span class="empty-mark">+</span>')+'</button>';
+  return '<button class="cell '+(pile?'filled':'empty')+(square.special?' special-cell':'')+'" data-cell="'+i+'" aria-label="'+(square.special?'Special cards':'Square number '+square.number)+', '+pile+' cards"><span class="square-number">'+(square.special?'SPECIAL':square.number)+'</span>'+(top?'<span class="tile '+top.cardColor+(top.special?' special':'')+'">'+top.face+'</span><span class="stack-count">×'+pile+'</span>':'<span class="empty-mark">+</span>')+'</button>';
  }).join("");
  $("board").querySelectorAll("[data-cell]").forEach(el=>el.addEventListener("click",()=>place(Number(el.dataset.cell))));
 }
@@ -55,6 +55,8 @@ function place(index){
  if(gameOver)return;
  if(selected===null){$("status").textContent="Choose a card first.";return}
  const p=players[current],card=p.hand[selected],square=board[index];
+ if(card.type==="number"&&square.special){$("status").textContent="Number cards must go on a matching numbered square.";return}
+ if(card.type!=="number"&&!square.special){$("status").textContent="Special cards must go on the SPECIAL square.";return}
  if(card.type==="number"&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose a square numbered "+card.value+".";return}
  p.hand.splice(selected,1);selected=null;
  const owner=current;
@@ -70,13 +72,12 @@ function place(index){
  }else if(card.type==="skip")$("status").textContent="⏭ The next player is skipped.";
  else if(card.type==="reverse"){direction*=-1;$("status").textContent="↩ Turn direction reversed."}
  else if(card.type==="draw2")$("status").textContent="+2 played. All 168 cards have been dealt, so there are no cards left to draw.";
- else if(card.type==="wild"||card.type==="wild4"){modalAction={index};openColourModal("Choose a colour");}
  else $("status").textContent=p.name+" placed "+card.value+" on square "+square.number+".";
  render();
  if(players.every(x=>x.hand.length===0)){endGame();return}
  if(card.type==="skip")advance(2);else advance(1);
 }
-function advance(steps=1){current=(current+direction*steps+players.length*4)%players.length;selected=null;render();if(!gameOver)$("status").textContent=players[current].name+"'s turn. Match a card to a numbered square."}
+function advance(steps=1){current=(current+direction*steps+players.length*4)%players.length;selected=null;render();if(!gameOver)$("status").textContent=players[current].name+"'s turn. Match numbers or use the SPECIAL square."}
 function openColourModal(title){
  $("modalTitle").textContent=title;$("modalText").textContent="Choose the colour for this wild card.";
  $("colourChoices").innerHTML=COLORS.map(c=>'<button class="colour-choice '+c+'" data-colour="'+c+'" aria-label="'+c+'"></button>').join("");
