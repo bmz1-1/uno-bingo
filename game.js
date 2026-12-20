@@ -1,13 +1,13 @@
 const COLORS=["red","blue","green","yellow"];
 const COLOR_NAMES={red:"Red",blue:"Blue",green:"Green",yellow:"Yellow"};
-const EMOJI={skip:"⏭",reverse:"↩",draw2:"+2",swap:"🚫",recolor:"🔀"};
+const EMOJI={skip:"⏭",reverse:"↩",draw2:"+2",swap:"🚫",recolor:"🔀",nominate:"🎯",reset:"♻"};
 let players,board,deck,current=0,direction=1,selected=null,gameOver=false,modalAction=null;
 const $=id=>document.getElementById(id);
 function makeDeck(){
  const d=[];
  for(const c of COLORS){
   for(let n=0;n<=9;n++){const copies=n===0?1:3;for(let i=0;i<copies;i++)d.push({color:c,type:"number",value:n})}
-  for(const t of ["skip","reverse","draw2","swap","recolor"]){d.push({color:c,type:t},{color:c,type:t})}
+  for(const t of ["skip","reverse","draw2","swap","recolor","nominate","reset"]){d.push({color:c,type:t},{color:c,type:t})}
   d.push({color:c,type:"swap"},{color:c,type:"recolor"});
   d.push({color:c,type:"number",value:1},{color:c,type:"number",value:2});
  }
@@ -51,6 +51,25 @@ function renderHand(){
  $("hand").innerHTML=players[current].hand.map((c,i)=>'<button class="card '+cardClass(c)+' '+(selected===i?'selected':'')+'" data-card="'+i+'"><span class="corner">'+label(c.color)[0]+'</span><span class="face">'+cardFace(c)+'</span><span class="corner" style="align-self:flex-end;transform:rotate(180deg)">'+cardFace(c)+'</span></button>').join("");
  $("hand").querySelectorAll("[data-card]").forEach(el=>el.addEventListener("click",()=>{selected=Number(el.dataset.card);const c=players[current].hand[selected];$("status").textContent="Selected "+cardFace(c)+". Choose a square"+(c.type==="number"?" numbered "+c.value+".":"; special cards can go on any square.");renderHand()}));
 }
+function animateCardToSquare(cardButton,cell,done){
+ const from=cardButton.getBoundingClientRect(),to=cell.getBoundingClientRect();
+ const ghost=cardButton.cloneNode(true);ghost.classList.add("flying-card");
+ Object.assign(ghost.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"});
+ document.body.appendChild(ghost);
+ requestAnimationFrame(()=>{ghost.style.transform="translate("+(to.left+to.width/2-from.left-from.width/2)+"px,"+(to.top+to.height/2-from.top-from.height/2)+"px) scale(.62) rotate(8deg)";ghost.style.opacity=".25"});
+ ghost.addEventListener("transitionend",()=>{ghost.remove();done()},{once:true});
+ setTimeout(()=>{if(ghost.isConnected){ghost.remove();done()}},650);
+}
+function showNominateChoice(){
+ $("modalTitle").textContent="🎯 Nominate a player";
+ $("modalText").textContent="Choose who takes the next turn.";
+ $("colourChoices").innerHTML=players.map((p,i)=>i===current?"":'<button class="nominee-choice" data-player="'+i+'"><span class="dot" style="background:var(--'+p.color+')"></span>'+p.name+'</button>').join("");
+ $("modal").classList.remove("hidden");
+ $("colourChoices").querySelectorAll("[data-player]").forEach(b=>b.addEventListener("click",()=>{
+  current=Number(b.dataset.player);selected=null;$("modal").classList.add("hidden");render();
+  $("status").textContent=players[current].name+" was nominated and takes the next turn.";
+ }));
+}
 function place(index){
  if(gameOver)return;
  if(selected===null){$("status").textContent="Choose a card first.";return}
@@ -58,24 +77,46 @@ function place(index){
  if(card.type==="number"&&square.special){$("status").textContent="Number cards must go on a matching numbered square.";return}
  if(card.type!=="number"&&!square.special){$("status").textContent="Special cards must go on the SPECIAL square.";return}
  if(card.type==="number"&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose a square numbered "+card.value+".";return}
- p.hand.splice(selected,1);selected=null;
- const owner=current;
- const tile={owner,ownerName:p.name,cardColor:card.color==="wild"?p.color:card.color,face:cardFace(card),special:card.type!=="number",value:card.value,type:card.type};
- square.stack.push(tile);
- if(card.type==="swap"){
-  const target=players.findIndex((q,i)=>i!==owner&&q.color===card.color);
-  if(target>=0){const old=p.color;p.color=players[target].color;players[target].color=old;$("status").textContent="🚫 "+p.name+" swapped colours with "+players[target].name+". Cards already on the board stay unchanged."}
-  else $("status").textContent="🚫 No other player currently has "+label(card.color)+".";
- }else if(card.type==="recolor"){
-  board.forEach(s=>s.stack.forEach(x=>x.cardColor=card.color));
-  $("status").textContent="🔀 All cards in every stack are now "+label(card.color)+".";
- }else if(card.type==="skip")$("status").textContent="⏭ The next player is skipped.";
- else if(card.type==="reverse"){direction*=-1;$("status").textContent="↩ Turn direction reversed."}
- else if(card.type==="draw2")$("status").textContent="+2 played. All 168 cards have been dealt, so there are no cards left to draw.";
- else $("status").textContent=p.name+" placed "+card.value+" on square "+square.number+".";
- render();
- if(players.every(x=>x.hand.length===0)){endGame();return}
- if(card.type==="skip")advance(2);else advance(1);
+ const handCard=$("hand").querySelector('[data-card="'+selected+'"]');
+ const cell=$("board").querySelector('[data-cell="'+index+'"]');
+ const finish=()=>{
+  p.hand.splice(selected,1);selected=null;
+  const owner=current;
+  const tile={owner,ownerName:p.name,cardColor:card.color,face:cardFace(card),special:card.type!=="number",value:card.value,type:card.type};
+  square.stack.push(tile);
+  let nominated=false;
+  if(card.type==="swap"){
+   const target=players.findIndex((q,i)=>i!==owner&&q.color===card.color);
+   if(target>=0){const old=p.color;p.color=players[target].color;players[target].color=old;$("status").textContent="🚫 "+p.name+" swapped colours with "+players[target].name+". Cards already on the board stay unchanged."}
+   else $("status").textContent="🚫 No other player currently has "+label(card.color)+".";
+  }else if(card.type==="recolor"){
+   board.forEach(s=>s.stack.forEach(x=>x.cardColor=card.color));
+   $("status").textContent="🔀 All cards in every stack are now "+label(card.color)+".";
+  }else if(card.type==="reset"){
+   const nextPlayer=(owner+direction+players.length)%players.length;
+   let returned=[];
+   board.forEach(s=>{
+    const keep=[];
+    s.stack.forEach(x=>{
+     if(x.cardColor===card.color){returned.push({color:x.cardColor,type:x.type,value:x.value});}
+     else keep.push(x);
+    });
+    s.stack=keep;
+   });
+   players[nextPlayer].hand.push(...returned);
+   $("status").textContent="♻ Reset removed "+returned.length+" "+label(card.color)+" cards from the table and gave them to "+players[nextPlayer].name+".";
+  }else if(card.type==="nominate"){
+   $("status").textContent="🎯 Choose who takes the next turn.";nominated=true;
+  }else if(card.type==="skip")$("status").textContent="⏭ The next player is skipped.";
+  else if(card.type==="reverse"){direction*=-1;$("status").textContent="↩ Turn direction reversed."}
+  else if(card.type==="draw2")$("status").textContent="+2 played. The draw pile has "+deck.length+" cards remaining.";
+  else $("status").textContent=p.name+" placed "+card.value+" on square "+square.number+".";
+  render();
+  if(players.every(x=>x.hand.length===0)){endGame();return}
+  if(nominated){showNominateChoice();return}
+  if(card.type==="skip")advance(2);else advance(1);
+ };
+ animateCardToSquare(handCard,cell,finish);
 }
 function advance(steps=1){current=(current+direction*steps+players.length*4)%players.length;selected=null;render();if(!gameOver)$("status").textContent=players[current].name+"'s turn. Match numbers or use the SPECIAL square."}
 function openColourModal(title){
@@ -90,7 +131,7 @@ function endGame(){
  $("status").textContent="🏆 "+scores[0].p.name+" wins with "+scores[0].n+" cards played! "+scores.map(x=>x.p.name+": "+x.n).join(" · ");
  render();
 }
-$("passBtn").addEventListener("click",()=>{if(gameOver)return;$("status").textContent="There are no cards left to draw. Play a card or skip your turn.";});
+$("passBtn").addEventListener("click",()=>{if(gameOver)return;if(!deck.length){$("status").textContent="The draw pile is empty.";return}draw(players[current],1);selected=null;$("status").textContent=players[current].name+" drew a card and ended their turn." ;advance(1);});
 $("newGameBtn").addEventListener("click",()=>{if(confirm("Start a new game? The current board will be cleared."))newGame()});
 $("closeModal").addEventListener("click",()=>{$("modal").classList.add("hidden");modalAction=null});
 newGame();
