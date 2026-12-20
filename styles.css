@@ -13,3 +13,35 @@
 .cell.filled{cursor:pointer}
 
 .cell.special-cell{background:linear-gradient(145deg,#d6c7a9,#958064);border:2px solid #f1d18b}.cell.special-cell .square-number{font-size:9px;letter-spacing:.08em}.cell.special-cell .tile{width:68%;height:68%}
+
+/* Photo-inspired tabletop finish: warm timber, inset card bays and soft natural shadows */
+:root{--wood-dark:#24170f;--wood-mid:#65432b;--wood-light:#a9784d}
+body{background:radial-gradient(ellipse at 50% 38%,#31424a 0,#17232a 58%,#0c1318 100%)}
+.board-wrap{background:linear-gradient(145deg,#25343a,#17252c);border-color:#53616a;box-shadow:0 16px 34px #0005}
+.board{max-width:760px;gap:12px;padding:18px;border:8px solid #352316;border-radius:13px;background:
+ repeating-linear-gradient(2deg,transparent 0 10px,#ffffff08 11px 12px),
+ linear-gradient(90deg,#51331f,#815536 18%,#6b452b 48%,#8b5e3c 78%,#4c301d);
+ box-shadow:inset 0 0 0 2px #bd8a5b,inset 0 0 24px #1b1009aa,0 12px 25px #0009}
+.cell{aspect-ratio:1.38;border:1px solid #d9c3a35c;border-radius:7px;background:
+ linear-gradient(145deg,#d7c4a2,#aa906c 55%,#8b7357);
+ box-shadow:inset 0 2px 4px #fff8,inset 0 -5px 8px #45301f55,0 3px 5px #1b100b88;
+}
+.cell.empty:after{content:none}
+.cell .empty-mark{width:72%;height:78%;display:grid;place-items:center;border:1px dashed #59452d80;border-radius:5px;color:#59452d70;font-size:18px}
+.cell .square-number{top:5px;left:6px;background:#332519d9;color:#f2e2c8;border:1px solid #c49a6b80;padding:3px 6px;font-size:10px}
+.cell .tile{width:72%;height:72%;margin-top:7px;border-radius:7px;border-width:2px;box-shadow:0 5px 8px #1a100c99,inset 0 0 0 2px #ffffff2a,inset 0 8px 12px #ffffff18;transform:rotate(-1deg)}
+.cell .stack-count{right:4px;bottom:4px;background:#241a13eF;border-color:#d7b88c;color:#f6e9d4}
+.cell.special-cell{background:linear-gradient(145deg,#ead8b5,#b39770);border:2px solid #e4c38e;box-shadow:inset 0 0 0 2px #765333,0 3px 7px #1a100c99}
+.cell.special-cell .square-number{font-size:9px;letter-spacing:.08em;background:#4b321f;color:#f9e8c8}
+.cell.special-cell .tile{width:68%;height:68%}
+.card{border-radius:10px;border-color:#f5e8d4;box-shadow:0 7px 12px #0007,inset 0 0 0 2px #ffffff30,inset 0 8px 14px #ffffff16}
+.card.red{background:linear-gradient(145deg,#f47b70 0%,#d34542 48%,#92262e 100%)}
+.card.blue{background:linear-gradient(145deg,#80c5ff 0%,#4386d4 48%,#204b91 100%)}
+.card.green{background:linear-gradient(145deg,#8bd6a7 0%,#399a6c 48%,#176343 100%)}
+.card.yellow{background:linear-gradient(145deg,#ffe58b 0%,#e0b849 48%,#a8761e 100%)}
+.tile.red{background:linear-gradient(145deg,#f47b70,#d34542 48%,#92262e)}
+.tile.blue{background:linear-gradient(145deg,#80c5ff,#4386d4 48%,#204b91)}
+.tile.green{background:linear-gradient(145deg,#8bd6a7,#399a6c 48%,#176343)}
+.tile.yellow{background:linear-gradient(145deg,#ffe58b,#e0b849 48%,#a8761e)}
+@media(max-width:760px){.board{gap:7px;padding:10px;border-width:6px}.cell{aspect-ratio:1.22}.cell .tile{width:75%;height:68%}}
+@media(orientation:portrait) and (max-width:760px){.board{gap:6px;padding:8px}.cell{aspect-ratio:1.22}}
