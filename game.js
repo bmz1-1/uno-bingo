@@ -48,8 +48,18 @@ function renderBoard(){
  $("board").querySelectorAll("[data-cell]").forEach(el=>el.addEventListener("click",()=>place(Number(el.dataset.cell))));
 }
 function renderHand(){
- $("hand").innerHTML=players[current].hand.map((c,i)=>'<button class="card '+cardClass(c)+' '+(selected===i?'selected':'')+'" data-card="'+i+'"><span class="corner">'+label(c.color)[0]+'</span><span class="face">'+cardFace(c)+'</span><span class="corner" style="align-self:flex-end;transform:rotate(180deg)">'+cardFace(c)+'</span></button>').join("");
- $("hand").querySelectorAll("[data-card]").forEach(el=>el.addEventListener("click",()=>{selected=Number(el.dataset.card);const c=players[current].hand[selected];$("status").textContent="Selected "+cardFace(c)+". Choose a square"+(c.type==="number"?" numbered "+c.value+".":"; special cards can go on any square.");renderHand()}));
+ const count=players[current].hand.length;
+ const chosen=selected!==null;
+ $("hand").innerHTML=count
+  ? '<button class="card-pile '+(chosen?'selected':'')+'" id="cardPile" aria-label="'+(chosen?'Top card selected':'Pick the top face-down card')+'"><span class="pile-shadow pile-shadow-one"></span><span class="pile-shadow pile-shadow-two"></span><span class="pile-top"><span class="back-emblem">G</span><span class="back-label">GRAND</span></span><span class="pile-count">'+count+' cards</span><span class="pile-prompt">'+(chosen?'CARD SELECTED':'TAP TO PICK')+'</span></button>'
+  : '<div class="empty-pile">Your pile is empty</div>';
+ const pile=$("cardPile");
+ if(pile)pile.addEventListener("click",()=>{
+  if(selected!==null){$("status").textContent="You already picked a card. Place it on the board first.";return}
+  selected=0;
+  $("status").textContent="Top card picked face down. Choose a square — its face stays hidden until played.";
+  renderHand();
+ });
 }
 function animateCardToSquare(cardButton,cell,done){
  const from=cardButton.getBoundingClientRect(),to=cell.getBoundingClientRect();
@@ -78,7 +88,7 @@ function place(index){
  if(numberCard&&card.value!==square.number){$("status").textContent="That card is a "+card.value+". Choose square "+card.value+".";return}
  if(!numberCard&&square.number!==null){$("status").textContent="Wildcard cards go on a blank pattern space.";return}
  if(!numberCard&&square.stack.length){$("status").textContent="That pattern space is occupied.";return}
- const handCard=$("hand").querySelector('[data-card="'+selected+'"]'),cell=$("board").querySelector('[data-cell="'+index+'"]');
+ const handCard=$("cardPile"),cell=$("board").querySelector('[data-cell="'+index+'"]');
  const finish=()=>{
   const playedColor=card.color;
   p.hand.splice(selected,1);selected=null;
