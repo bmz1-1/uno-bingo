@@ -1,6 +1,6 @@
 const COLORS=["red","blue","green","yellow"];
 const COLOR_NAMES={red:"Red",blue:"Blue",green:"Green",yellow:"Yellow"};
-const EMOJI={skip:"⏭",reverse:"↩",draw2:"+2",swap:"🚫",recolor:"🔀",wild:"🌈",wild4:"+4"};
+const EMOJI={skip:"⏭",reverse:"↩",draw2:"+2",swap:"🚫",recolor:"🔀"};
 let players,board,deck,current=0,direction=1,selected=null,gameOver=false,modalAction=null;
 const $=id=>document.getElementById(id);
 function makeDeck(){
@@ -26,7 +26,7 @@ function newGame(){
 }
 function label(c){return COLOR_NAMES[c]||c}
 function cardFace(c){return c.type==="number"?c.value:EMOJI[c.type]}
-function cardClass(c){return c.color==="wild"?"wild":c.color}
+function cardClass(c){return c.color}
 function render(){
  renderPlayers();renderBoard();renderHand();
  $("turnName").textContent=players[current].name+" · "+label(players[current].color);
@@ -48,7 +48,7 @@ function renderBoard(){
  $("board").querySelectorAll("[data-cell]").forEach(el=>el.addEventListener("click",()=>place(Number(el.dataset.cell))));
 }
 function renderHand(){
- $("hand").innerHTML=players[current].hand.map((c,i)=>'<button class="card '+cardClass(c)+' '+(selected===i?'selected':'')+'" data-card="'+i+'"><span class="corner">'+(c.color==="wild"?"★":label(c.color)[0])+'</span><span class="face">'+cardFace(c)+'</span><span class="corner" style="align-self:flex-end;transform:rotate(180deg)">'+cardFace(c)+'</span></button>').join("");
+ $("hand").innerHTML=players[current].hand.map((c,i)=>'<button class="card '+cardClass(c)+' '+(selected===i?'selected':'')+'" data-card="'+i+'"><span class="corner">'+label(c.color)[0]+'</span><span class="face">'+cardFace(c)+'</span><span class="corner" style="align-self:flex-end;transform:rotate(180deg)">'+cardFace(c)+'</span></button>').join("");
  $("hand").querySelectorAll("[data-card]").forEach(el=>el.addEventListener("click",()=>{selected=Number(el.dataset.card);const c=players[current].hand[selected];$("status").textContent="Selected "+cardFace(c)+". Choose a square"+(c.type==="number"?" numbered "+c.value+".":"; special cards can go on any square.");renderHand()}));
 }
 function place(index){
