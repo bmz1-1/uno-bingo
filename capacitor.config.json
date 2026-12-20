@@ -1,0 +1,8 @@
+{
+  "appId": "com.bmz1.grandunobingo",
+  "appName": "GRAND UNO Bingo",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
