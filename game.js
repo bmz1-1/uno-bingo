@@ -32,12 +32,12 @@ function render(){
  $("turnName").textContent=players[current].name+" · "+label(players[current].color);
  $("turnName").style.color="var(--"+players[current].color+")";
  $("turnHint").textContent="Complete 1–9 in your colour · wrong cards go face down";
- $("boardCount").textContent=board.reduce((n,s)=>n+s.stack.length,0)+" CARDS PLAYED";
+ $("boardCount").textContent=board.reduce((n,s)=>n+s.stack.length,0);
  $("handOwner").textContent=players[current].name.toUpperCase()+" · "+label(players[current].color).toUpperCase();
  $("handCount").textContent=players[current].hand.length+" CARDS";
 }
 function renderPlayers(){
- $("players").innerHTML=players.map((p,i)=>'<div class="player '+(i===current&&!gameOver?'active':'')+'"><span class="dot" style="background:var(--'+p.color+')"></span><div><strong>'+p.name+'</strong><small>'+label(p.color).toUpperCase()+'</small></div><span class="score">'+board.reduce((n,s)=>n+s.stack.filter(x=>x.owner===i).length,0)+'</span></div>').join("");
+ $("players").innerHTML=players.map((p,i)=>'<div class="player '+(i===current&&!gameOver?'active':'')+'"><span class="dot" style="background:var(--'+p.color+');--player-colour:var(--'+p.color+')"></span><div><strong>'+p.name+'</strong><small>'+label(p.color).toUpperCase()+'</small></div><span class="score">'+board.reduce((n,s)=>n+s.stack.filter(x=>x.owner===i).length,0)+'</span></div>').join("");
 }
 function renderBoard(){
  $("board").innerHTML=board.map((square,i)=>{
