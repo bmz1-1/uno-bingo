@@ -63,7 +63,7 @@ function animateCardToSquare(cardButton,cell,done){
 function showNominateChoice(){
  $("modalTitle").textContent="🎯 Nominate a player";
  $("modalText").textContent="Choose who takes the next turn.";
- $("colourChoices").innerHTML=players.map((p,i)=>i===current?"":'<button class="nominee-choice" data-player="'+i+'"><span class="dot" style="background:var(--'+p.color+')"></span>'+p.name+'</button>').join("");
+ $("colourChoices").classList.add("nominee-list");$("colourChoices").innerHTML=players.map((p,i)=>i===current?"":'<button class="nominee-choice" data-player="'+i+'"><span class="dot" style="background:var(--'+p.color+')"></span>'+p.name+'</button>').join("");
  $("modal").classList.remove("hidden");
  $("colourChoices").querySelectorAll("[data-player]").forEach(b=>b.addEventListener("click",()=>{
   current=Number(b.dataset.player);selected=null;$("modal").classList.add("hidden");render();
